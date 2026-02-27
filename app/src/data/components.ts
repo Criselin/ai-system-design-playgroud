@@ -1,0 +1,788 @@
+import type { ComponentDef, CategoryInfo, ComponentCategory } from '@/types';
+
+export const categories: CategoryInfo[] = [
+  { id: 'entry_routing', label: '入口与路由', labelEn: 'Entry & Routing', icon: '🚪' },
+  { id: 'knowledge_retrieval', label: '知识与检索', labelEn: 'Knowledge & Retrieval', icon: '🔍' },
+  { id: 'generation_orchestration', label: '生成与编排', labelEn: 'Generation & Orchestration', icon: '🧠' },
+  { id: 'safety_quality', label: '安全与质量', labelEn: 'Safety & Quality', icon: '🛡️' },
+  { id: 'human_ai', label: '人机协作', labelEn: 'Human-AI Collaboration', icon: '👤' },
+  { id: 'state_memory', label: '状态与记忆', labelEn: 'State & Memory', icon: '💾' },
+  { id: 'observability', label: '可观测性', labelEn: 'Observability', icon: '📊' },
+  { id: 'infrastructure', label: '基础设施', labelEn: 'Infrastructure', icon: '⚙️' },
+];
+
+export const categoryColorMap: Record<ComponentCategory, string> = {
+  entry_routing: '#3b82f6',
+  knowledge_retrieval: '#8b5cf6',
+  generation_orchestration: '#f59e0b',
+  safety_quality: '#ef4444',
+  human_ai: '#10b981',
+  state_memory: '#06b6d4',
+  observability: '#6366f1',
+  infrastructure: '#64748b',
+};
+
+export const componentDefs: ComponentDef[] = [
+  // ===== Category 1: Entry & Routing =====
+  {
+    id: 'R-01',
+    name: 'Web Chat Widget',
+    icon: '💬',
+    category: 'entry_routing',
+    description: '网页端聊天入口，接收用户文本输入',
+    inputs: [],
+    outputs: [{ id: 'text_out', type: 'text', label: '用户消息', position: 'right' }],
+    configs: [
+      { key: 'type', label: '入口类型', type: 'select', options: ['web_chat', 'mobile_chat', 'widget'], defaultValue: 'web_chat' },
+    ],
+  },
+  {
+    id: 'R-02',
+    name: 'API Gateway',
+    icon: '🚪',
+    category: 'entry_routing',
+    description: 'API 请求入口与限流',
+    inputs: [],
+    outputs: [{ id: 'text_out', type: 'text', label: '请求内容', position: 'right' }],
+    configs: [
+      { key: 'rate_limit', label: '限流 (QPS)', type: 'number', min: 1, max: 10000, defaultValue: 100 },
+      { key: 'auth', label: '认证方式', type: 'select', options: ['api_key', 'oauth2', 'jwt'], defaultValue: 'api_key' },
+    ],
+  },
+  {
+    id: 'R-03',
+    name: 'Intent Classifier',
+    icon: '🎯',
+    category: 'entry_routing',
+    description: '意图识别分类器，将用户输入分类到预定义意图',
+    inputs: [{ id: 'text_in', type: 'text', label: '文本输入', position: 'left' }],
+    outputs: [{ id: 'signal_out', type: 'signal', label: '意图信号', position: 'right' }],
+    configs: [
+      { key: 'method', label: '分类方法', type: 'select', options: ['llm_classifier', 'fine_tuned', 'rule_based'], defaultValue: 'llm_classifier' },
+      { key: 'model', label: '模型', type: 'select', options: ['gpt-4o-mini', 'claude-haiku', 'custom'], defaultValue: 'gpt-4o-mini' },
+    ],
+    impactHints: { latency: '~200ms', cost: '$0.001/call' },
+  },
+  {
+    id: 'R-04',
+    name: 'Router / Dispatcher',
+    icon: '🔀',
+    category: 'entry_routing',
+    description: '请求路由分发器，根据意图分发到不同处理链路',
+    inputs: [{ id: 'signal_in', type: 'signal', label: '路由信号', position: 'left' }],
+    outputs: [
+      { id: 'signal_out', type: 'signal', label: '路由输出', position: 'right' },
+    ],
+    configs: [
+      { key: 'routes', label: '路由规则', type: 'text', defaultValue: 'faq,troubleshoot,order,complaint' },
+    ],
+  },
+  {
+    id: 'R-05',
+    name: 'Cascading Router',
+    icon: '🔀🔀',
+    category: 'entry_routing',
+    description: '多级级联路由（粗→细），逐步细化分类',
+    inputs: [{ id: 'signal_in', type: 'signal', label: '信号输入', position: 'left' }],
+    outputs: [{ id: 'signal_out', type: 'signal', label: '细分信号', position: 'right' }],
+    configs: [
+      { key: 'levels', label: '级联层数', type: 'number', min: 2, max: 5, defaultValue: 2 },
+    ],
+  },
+  {
+    id: 'R-06',
+    name: 'Slot Filler',
+    icon: '📋',
+    category: 'entry_routing',
+    description: '关键信息槽位提取，从用户输入中提取结构化信息',
+    inputs: [{ id: 'text_in', type: 'text', label: '文本输入', position: 'left' }],
+    outputs: [{ id: 'structured_out', type: 'structured', label: '槽位数据', position: 'right' }],
+    configs: [
+      { key: 'slots', label: '槽位定义', type: 'text', defaultValue: 'product,issue_type,order_id' },
+    ],
+  },
+  {
+    id: 'R-07',
+    name: 'Multi-intent Splitter',
+    icon: '✂️',
+    category: 'entry_routing',
+    description: '多意图拆解器，将复合意图拆分为单独意图',
+    inputs: [{ id: 'text_in', type: 'text', label: '文本输入', position: 'left' }],
+    outputs: [{ id: 'signal_out', type: 'signal', label: '拆分意图', position: 'right' }],
+    configs: [
+      { key: 'max_intents', label: '最大意图数', type: 'number', min: 2, max: 10, defaultValue: 3 },
+    ],
+  },
+
+  // ===== Category 2: Knowledge & Retrieval =====
+  {
+    id: 'K-01',
+    name: 'Vector Database',
+    icon: '🗄️',
+    category: 'knowledge_retrieval',
+    description: '向量数据库，存储和检索文本嵌入向量',
+    inputs: [{ id: 'embedding_in', type: 'embedding', label: '向量输入', position: 'left' }],
+    outputs: [{ id: 'embedding_out', type: 'embedding', label: '向量结果', position: 'right' }],
+    configs: [
+      { key: 'provider', label: '数据库', type: 'select', options: ['pinecone', 'milvus', 'weaviate', 'qdrant', 'chroma'], defaultValue: 'milvus' },
+      { key: 'dimensions', label: '向量维度', type: 'number', min: 256, max: 4096, defaultValue: 1536 },
+    ],
+  },
+  {
+    id: 'K-02',
+    name: 'BM25 Index',
+    icon: '📇',
+    category: 'knowledge_retrieval',
+    description: '全文检索索引，基于关键词匹配的传统检索',
+    inputs: [{ id: 'text_in', type: 'text', label: '查询文本', position: 'left' }],
+    outputs: [{ id: 'documents_out', type: 'documents', label: '匹配文档', position: 'right' }],
+    configs: [
+      { key: 'top_k', label: 'Top-K', type: 'number', min: 1, max: 50, defaultValue: 10 },
+    ],
+  },
+  {
+    id: 'K-03',
+    name: 'Hybrid Retriever',
+    icon: '🔍',
+    category: 'knowledge_retrieval',
+    description: '混合检索器，结合向量检索与关键词检索',
+    inputs: [
+      { id: 'text_in', type: 'text', label: '查询输入', position: 'left' },
+      { id: 'embedding_in', type: 'embedding', label: '向量输入', position: 'top' },
+    ],
+    outputs: [{ id: 'documents_out', type: 'documents', label: '检索文档', position: 'right' }],
+    configs: [
+      { key: 'strategy', label: '检索策略', type: 'select', options: ['hybrid', 'vector_only', 'keyword_only'], defaultValue: 'hybrid' },
+      { key: 'vector_weight', label: '向量权重', type: 'slider', min: 0, max: 1, step: 0.1, defaultValue: 0.7 },
+      { key: 'top_k', label: 'Top-K', type: 'number', min: 1, max: 50, defaultValue: 5 },
+    ],
+    impactHints: { latency: '+15ms', cost: '+$0.002/query', quality: '召回率+12%' },
+  },
+  {
+    id: 'K-04',
+    name: 'Knowledge Graph',
+    icon: '🕸️',
+    category: 'knowledge_retrieval',
+    description: '知识图谱，存储实体关系的图数据库',
+    inputs: [{ id: 'text_in', type: 'text', label: '查询输入', position: 'left' }],
+    outputs: [{ id: 'structured_out', type: 'structured', label: '图谱结果', position: 'right' }],
+    configs: [
+      { key: 'provider', label: '图数据库', type: 'select', options: ['neo4j', 'amazon_neptune', 'tigergraph'], defaultValue: 'neo4j' },
+    ],
+  },
+  {
+    id: 'K-05',
+    name: 'Document Processor',
+    icon: '📄',
+    category: 'knowledge_retrieval',
+    description: '文档处理管线，负责文档分块与 Embedding 生成',
+    inputs: [{ id: 'documents_in', type: 'documents', label: '原始文档', position: 'left' }],
+    outputs: [{ id: 'embedding_out', type: 'embedding', label: 'Embedding', position: 'right' }],
+    configs: [
+      { key: 'chunking', label: '分块策略', type: 'select', options: ['recursive', 'semantic', 'fixed_size', 'sentence'], defaultValue: 'recursive' },
+      { key: 'chunk_size', label: '块大小', type: 'number', min: 128, max: 2048, defaultValue: 512 },
+      { key: 'overlap', label: '重叠大小', type: 'number', min: 0, max: 512, defaultValue: 50 },
+    ],
+  },
+  {
+    id: 'K-06',
+    name: 'Query Rewriter',
+    icon: '✏️',
+    category: 'knowledge_retrieval',
+    description: '查询改写模块，优化用户查询以提升检索质量',
+    inputs: [{ id: 'text_in', type: 'text', label: '原始查询', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '改写查询', position: 'right' }],
+    configs: [
+      { key: 'method', label: '改写方法', type: 'select', options: ['hyde', 'multi_query', 'step_back', 'decompose'], defaultValue: 'multi_query' },
+    ],
+    impactHints: { latency: '+300ms', cost: '+$0.002/query', quality: '召回率+15%' },
+  },
+  {
+    id: 'K-07',
+    name: 'Re-ranker',
+    icon: '⬆️',
+    category: 'knowledge_retrieval',
+    description: '检索结果重排序，使用交叉编码器提升排序质量',
+    inputs: [{ id: 'documents_in', type: 'documents', label: '文档列表', position: 'left' }],
+    outputs: [{ id: 'documents_out', type: 'documents', label: '重排文档', position: 'right' }],
+    configs: [
+      { key: 'model', label: '重排模型', type: 'select', options: ['cohere', 'bge-reranker', 'cross-encoder'], defaultValue: 'cohere' },
+      { key: 'top_n', label: '返回数量', type: 'number', min: 1, max: 20, defaultValue: 3 },
+    ],
+    impactHints: { latency: '+100ms', cost: '+$0.001/query', quality: '精确度+20%' },
+  },
+  {
+    id: 'K-08',
+    name: 'Semantic Cache',
+    icon: '💾',
+    category: 'knowledge_retrieval',
+    description: '语义缓存层，缓存相似查询的结果',
+    inputs: [{ id: 'text_in', type: 'text', label: '查询输入', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '缓存结果', position: 'right' }],
+    configs: [
+      { key: 'similarity_threshold', label: '相似度阈值', type: 'slider', min: 0.7, max: 0.99, step: 0.01, defaultValue: 0.95 },
+      { key: 'ttl', label: '缓存时间(小时)', type: 'number', min: 1, max: 168, defaultValue: 24 },
+    ],
+    impactHints: { latency: '-80%', cost: '-30%' },
+  },
+  {
+    id: 'K-09',
+    name: 'SQL Database',
+    icon: '🗃️',
+    category: 'knowledge_retrieval',
+    description: '关系型数据库，存储结构化业务数据',
+    inputs: [{ id: 'structured_in', type: 'structured', label: 'SQL 查询', position: 'left' }],
+    outputs: [{ id: 'structured_out', type: 'structured', label: '查询结果', position: 'right' }],
+    configs: [
+      { key: 'type', label: '数据库类型', type: 'select', options: ['postgresql', 'mysql', 'sqlite'], defaultValue: 'postgresql' },
+    ],
+  },
+  {
+    id: 'K-10',
+    name: 'Text-to-SQL Engine',
+    icon: '🔤',
+    category: 'knowledge_retrieval',
+    description: '自然语言转 SQL，将用户问题转为数据库查询',
+    inputs: [{ id: 'text_in', type: 'text', label: '自然语言', position: 'left' }],
+    outputs: [{ id: 'structured_out', type: 'structured', label: 'SQL 查询', position: 'right' }],
+    configs: [
+      { key: 'model', label: 'LLM 模型', type: 'select', options: ['gpt-4o', 'claude-sonnet', 'custom'], defaultValue: 'gpt-4o' },
+    ],
+  },
+
+  // ===== Category 3: Generation & Orchestration =====
+  {
+    id: 'G-01',
+    name: 'LLM (Large)',
+    icon: '🧠',
+    category: 'generation_orchestration',
+    description: '大模型，高质量但成本较高',
+    inputs: [
+      { id: 'text_in', type: 'text', label: '提示词', position: 'left' },
+      { id: 'context_in', type: 'documents', label: '上下文', position: 'top' },
+    ],
+    outputs: [{ id: 'text_out', type: 'text', label: '生成文本', position: 'right' }],
+    configs: [
+      { key: 'model', label: '模型选择', type: 'select', options: ['gpt-4o', 'claude-sonnet-4.5', 'claude-opus-4.5', 'gemini-2.0-flash'], defaultValue: 'claude-sonnet-4.5' },
+      { key: 'temperature', label: 'Temperature', type: 'slider', min: 0, max: 1, step: 0.1, defaultValue: 0.2 },
+      { key: 'max_tokens', label: 'Max Tokens', type: 'number', min: 256, max: 8192, defaultValue: 2048 },
+      { key: 'output_mode', label: '输出模式', type: 'select', options: ['free_text', 'json_mode', 'streaming'], defaultValue: 'free_text' },
+    ],
+    impactHints: { latency: '~1.2s', cost: '~$0.015/call', quality: 'High' },
+  },
+  {
+    id: 'G-02',
+    name: 'LLM (Small)',
+    icon: '🧠💨',
+    category: 'generation_orchestration',
+    description: '小模型，低延迟低成本，适合简单任务',
+    inputs: [
+      { id: 'text_in', type: 'text', label: '提示词', position: 'left' },
+      { id: 'context_in', type: 'documents', label: '上下文', position: 'top' },
+    ],
+    outputs: [{ id: 'text_out', type: 'text', label: '生成文本', position: 'right' }],
+    configs: [
+      { key: 'model', label: '模型选择', type: 'select', options: ['gpt-4o-mini', 'claude-haiku', 'gemini-flash'], defaultValue: 'gpt-4o-mini' },
+      { key: 'temperature', label: 'Temperature', type: 'slider', min: 0, max: 1, step: 0.1, defaultValue: 0.3 },
+      { key: 'max_tokens', label: 'Max Tokens', type: 'number', min: 128, max: 4096, defaultValue: 1024 },
+    ],
+    impactHints: { latency: '~300ms', cost: '~$0.002/call', quality: 'Medium' },
+  },
+  {
+    id: 'G-03',
+    name: 'LLM (Self-hosted)',
+    icon: '🧠🏠',
+    category: 'generation_orchestration',
+    description: '自托管模型，数据不出境，需要 GPU 资源',
+    inputs: [
+      { id: 'text_in', type: 'text', label: '提示词', position: 'left' },
+      { id: 'context_in', type: 'documents', label: '上下文', position: 'top' },
+    ],
+    outputs: [{ id: 'text_out', type: 'text', label: '生成文本', position: 'right' }],
+    configs: [
+      { key: 'model', label: '模型选择', type: 'select', options: ['llama-3.1-70b', 'qwen-2.5-72b', 'mistral-large'], defaultValue: 'llama-3.1-70b' },
+      { key: 'temperature', label: 'Temperature', type: 'slider', min: 0, max: 1, step: 0.1, defaultValue: 0.3 },
+    ],
+    impactHints: { latency: '~2s', cost: 'GPU 成本', quality: 'Medium-High' },
+  },
+  {
+    id: 'G-04',
+    name: 'Prompt Template',
+    icon: '📝',
+    category: 'generation_orchestration',
+    description: 'Prompt 模板管理器，维护和版本控制提示词',
+    inputs: [{ id: 'structured_in', type: 'structured', label: '变量输入', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '完整 Prompt', position: 'right' }],
+    configs: [
+      { key: 'version', label: '版本管理', type: 'select', options: ['static', 'versioned', 'a_b_test'], defaultValue: 'static' },
+    ],
+  },
+  {
+    id: 'G-05',
+    name: 'Chain (Sequential)',
+    icon: '⛓️',
+    category: 'generation_orchestration',
+    description: '线性链式编排，按顺序执行多个步骤',
+    inputs: [{ id: 'text_in', type: 'text', label: '输入', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '输出', position: 'right' }],
+    configs: [
+      { key: 'steps', label: '步骤数', type: 'number', min: 2, max: 10, defaultValue: 3 },
+    ],
+  },
+  {
+    id: 'G-06',
+    name: 'DAG Orchestrator',
+    icon: '🔗',
+    category: 'generation_orchestration',
+    description: 'DAG 编排引擎，支持复杂的条件分支和并行执行',
+    inputs: [{ id: 'signal_in', type: 'signal', label: '触发信号', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '编排输出', position: 'right' }],
+    configs: [
+      { key: 'framework', label: '编排框架', type: 'select', options: ['langgraph', 'crew_ai', 'custom'], defaultValue: 'langgraph' },
+    ],
+  },
+  {
+    id: 'G-07',
+    name: 'Multi-Agent Supervisor',
+    icon: '👔',
+    category: 'generation_orchestration',
+    description: '多 Agent 管理者，协调多个 AI Agent 协作',
+    inputs: [{ id: 'text_in', type: 'text', label: '任务输入', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '协作结果', position: 'right' }],
+    configs: [
+      { key: 'max_agents', label: '最大 Agent 数', type: 'number', min: 2, max: 10, defaultValue: 3 },
+      { key: 'strategy', label: '协作策略', type: 'select', options: ['supervisor', 'round_robin', 'consensus'], defaultValue: 'supervisor' },
+    ],
+  },
+  {
+    id: 'G-08',
+    name: 'Tool Caller',
+    icon: '🔧',
+    category: 'generation_orchestration',
+    description: '工具/API 调用模块，让 LLM 调用外部工具',
+    inputs: [{ id: 'text_in', type: 'text', label: 'LLM 指令', position: 'left' }],
+    outputs: [{ id: 'structured_out', type: 'structured', label: 'API 结果', position: 'right' }],
+    configs: [
+      { key: 'tools', label: '可用工具', type: 'text', defaultValue: 'order_api,shipping_api,crm_api' },
+    ],
+  },
+  {
+    id: 'G-09',
+    name: 'Structured Output Parser',
+    icon: '📋',
+    category: 'generation_orchestration',
+    description: '结构化输出解析器，将 LLM 输出解析为结构化数据',
+    inputs: [{ id: 'text_in', type: 'text', label: 'LLM 输出', position: 'left' }],
+    outputs: [{ id: 'structured_out', type: 'structured', label: '结构化数据', position: 'right' }],
+    configs: [
+      { key: 'format', label: '输出格式', type: 'select', options: ['json', 'xml', 'csv', 'pydantic'], defaultValue: 'json' },
+    ],
+  },
+  {
+    id: 'G-10',
+    name: 'Streaming Handler',
+    icon: '🌊',
+    category: 'generation_orchestration',
+    description: '流式输出处理器，处理 LLM 的流式响应',
+    inputs: [{ id: 'stream_in', type: 'stream', label: '流式输入', position: 'left' }],
+    outputs: [{ id: 'stream_out', type: 'stream', label: '流式输出', position: 'right' }],
+    configs: [
+      { key: 'buffer_size', label: '缓冲大小', type: 'number', min: 1, max: 100, defaultValue: 10 },
+    ],
+  },
+
+  // ===== Category 4: Safety & Quality =====
+  {
+    id: 'S-01',
+    name: 'Input Guard',
+    icon: '🛡️',
+    category: 'safety_quality',
+    description: '输入安全过滤，检测 Prompt Injection 等攻击',
+    inputs: [{ id: 'text_in', type: 'text', label: '用户输入', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '过滤输出', position: 'right' }],
+    configs: [
+      { key: 'checks', label: '检查项', type: 'text', defaultValue: 'injection,pii,toxicity' },
+      { key: 'action', label: '触发动作', type: 'select', options: ['block', 'warn', 'sanitize'], defaultValue: 'block' },
+    ],
+  },
+  {
+    id: 'S-02',
+    name: 'Output Guard',
+    icon: '🛡️✅',
+    category: 'safety_quality',
+    description: '输出安全过滤，检测毒性、PII 泄露、品牌合规等',
+    inputs: [{ id: 'text_in', type: 'text', label: 'LLM 输出', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '安全输出', position: 'right' }],
+    configs: [
+      { key: 'checks', label: '检查项', type: 'text', defaultValue: 'toxicity,brand,hallucination,pii' },
+    ],
+  },
+  {
+    id: 'S-03',
+    name: 'Hallucination Checker',
+    icon: '🔍✓',
+    category: 'safety_quality',
+    description: '幻觉检测器，验证 LLM 输出是否有事实依据',
+    inputs: [
+      { id: 'text_in', type: 'text', label: 'LLM 输出', position: 'left' },
+      { id: 'documents_in', type: 'documents', label: '参考文档', position: 'top' },
+    ],
+    outputs: [{ id: 'structured_out', type: 'structured', label: '检测结果', position: 'right' }],
+    configs: [
+      { key: 'method', label: '检测方法', type: 'select', options: ['nli', 'llm_judge', 'factual_consistency'], defaultValue: 'nli' },
+    ],
+  },
+  {
+    id: 'S-04',
+    name: 'Citation Generator',
+    icon: '📎',
+    category: 'safety_quality',
+    description: '引用溯源生成器，为 LLM 回答添加引用来源',
+    inputs: [
+      { id: 'text_in', type: 'text', label: 'LLM 输出', position: 'left' },
+      { id: 'documents_in', type: 'documents', label: '源文档', position: 'top' },
+    ],
+    outputs: [{ id: 'text_out', type: 'text', label: '带引用输出', position: 'right' }],
+    configs: [
+      { key: 'style', label: '引用样式', type: 'select', options: ['inline', 'footnote', 'sidebar'], defaultValue: 'inline' },
+    ],
+  },
+  {
+    id: 'S-05',
+    name: 'Confidence Scorer',
+    icon: '📊',
+    category: 'safety_quality',
+    description: '置信度评分器，评估 LLM 回答的可靠性',
+    inputs: [{ id: 'text_in', type: 'text', label: 'LLM 输出', position: 'left' }],
+    outputs: [
+      { id: 'signal_out', type: 'signal', label: '置信度信号', position: 'right' },
+    ],
+    configs: [
+      { key: 'threshold', label: '置信度阈值', type: 'slider', min: 0.1, max: 0.99, step: 0.05, defaultValue: 0.7 },
+    ],
+  },
+  {
+    id: 'S-06',
+    name: 'Guardrails Engine',
+    icon: '🚧',
+    category: 'safety_quality',
+    description: 'Guardrails 规则引擎，自定义安全规则',
+    inputs: [{ id: 'text_in', type: 'text', label: '文本输入', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '合规输出', position: 'right' }],
+    configs: [
+      { key: 'framework', label: '框架', type: 'select', options: ['guardrails_ai', 'nemo_guardrails', 'custom'], defaultValue: 'guardrails_ai' },
+    ],
+  },
+
+  // ===== Category 5: Human-AI Collaboration =====
+  {
+    id: 'H-01',
+    name: 'Human Handoff (Cold)',
+    icon: '👤',
+    category: 'human_ai',
+    description: '冷转人工，直接转接，不传递上下文',
+    inputs: [{ id: 'signal_in', type: 'signal', label: '转接信号', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '人工回复', position: 'right' }],
+    configs: [
+      { key: 'queue', label: '排队策略', type: 'select', options: ['fifo', 'priority', 'skill_based'], defaultValue: 'fifo' },
+    ],
+  },
+  {
+    id: 'H-02',
+    name: 'Human Handoff (Warm)',
+    icon: '👤📋',
+    category: 'human_ai',
+    description: '热转人工，传递对话摘要和上下文',
+    inputs: [{ id: 'signal_in', type: 'signal', label: '转接信号', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '人工回复', position: 'right' }],
+    configs: [
+      { key: 'context_summary', label: '上下文摘要', type: 'toggle', defaultValue: true },
+      { key: 'priority', label: '优先级', type: 'select', options: ['low', 'medium', 'high', 'urgent'], defaultValue: 'medium' },
+    ],
+  },
+  {
+    id: 'H-03',
+    name: 'Agent Copilot',
+    icon: '🤖👤',
+    category: 'human_ai',
+    description: 'AI 辅助人工模式，AI 为人工客服提供建议',
+    inputs: [{ id: 'text_in', type: 'text', label: '对话输入', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: 'AI 建议', position: 'right' }],
+    configs: [
+      { key: 'mode', label: '辅助模式', type: 'select', options: ['suggest', 'auto_draft', 'knowledge_assist'], defaultValue: 'suggest' },
+    ],
+  },
+  {
+    id: 'H-04',
+    name: 'Human Review Queue',
+    icon: '📥',
+    category: 'human_ai',
+    description: '人工审核队列，低置信度回答需人工确认',
+    inputs: [{ id: 'text_in', type: 'text', label: '待审核', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '审核结果', position: 'right' }],
+    configs: [
+      { key: 'sla', label: 'SLA(分钟)', type: 'number', min: 1, max: 60, defaultValue: 5 },
+    ],
+  },
+  {
+    id: 'H-05',
+    name: 'Feedback Collector',
+    icon: '📝👍',
+    category: 'human_ai',
+    description: '用户反馈收集器，收集对 AI 回答的评价',
+    inputs: [{ id: 'text_in', type: 'text', label: 'AI 回答', position: 'left' }],
+    outputs: [{ id: 'metrics_out', type: 'metrics', label: '反馈数据', position: 'right' }],
+    configs: [
+      { key: 'type', label: '反馈类型', type: 'select', options: ['thumbs', 'rating', 'detailed'], defaultValue: 'thumbs' },
+    ],
+  },
+  {
+    id: 'H-06',
+    name: 'Escalation Engine',
+    icon: '⬆️👤',
+    category: 'human_ai',
+    description: '分级升级引擎，根据问题严重程度升级处理',
+    inputs: [{ id: 'signal_in', type: 'signal', label: '升级信号', position: 'left' }],
+    outputs: [{ id: 'signal_out', type: 'signal', label: '分配信号', position: 'right' }],
+    configs: [
+      { key: 'levels', label: '升级层级', type: 'text', defaultValue: 'l1_ai,l2_ai_human,l3_human' },
+    ],
+  },
+
+  // ===== Category 6: State & Memory =====
+  {
+    id: 'M-01',
+    name: 'Conversation Buffer',
+    icon: '💬📦',
+    category: 'state_memory',
+    description: '对话历史缓冲，存储完整对话历史',
+    inputs: [{ id: 'text_in', type: 'text', label: '新消息', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '历史消息', position: 'right' }],
+    configs: [
+      { key: 'max_turns', label: '最大轮数', type: 'number', min: 5, max: 100, defaultValue: 20 },
+    ],
+  },
+  {
+    id: 'M-02',
+    name: 'Summary Memory',
+    icon: '📝🧠',
+    category: 'state_memory',
+    description: '对话摘要记忆，定期压缩历史为摘要',
+    inputs: [{ id: 'text_in', type: 'text', label: '对话历史', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '摘要', position: 'right' }],
+    configs: [
+      { key: 'trigger', label: '触发条件', type: 'select', options: ['every_5_turns', 'token_limit', 'manual'], defaultValue: 'every_5_turns' },
+    ],
+  },
+  {
+    id: 'M-03',
+    name: 'User Profile Store',
+    icon: '👤💾',
+    category: 'state_memory',
+    description: '用户画像存储，维护用户偏好和历史信息',
+    inputs: [{ id: 'structured_in', type: 'structured', label: '用户数据', position: 'left' }],
+    outputs: [{ id: 'structured_out', type: 'structured', label: '用户画像', position: 'right' }],
+    configs: [
+      { key: 'storage', label: '存储方式', type: 'select', options: ['redis', 'dynamodb', 'postgresql'], defaultValue: 'redis' },
+    ],
+  },
+  {
+    id: 'M-04',
+    name: 'Session State Manager',
+    icon: '🔄',
+    category: 'state_memory',
+    description: '会话状态管理器，跟踪多轮对话状态',
+    inputs: [{ id: 'structured_in', type: 'structured', label: '状态更新', position: 'left' }],
+    outputs: [{ id: 'structured_out', type: 'structured', label: '当前状态', position: 'right' }],
+    configs: [
+      { key: 'ttl', label: '会话超时(分钟)', type: 'number', min: 5, max: 120, defaultValue: 30 },
+    ],
+  },
+  {
+    id: 'M-05',
+    name: 'Context Window Manager',
+    icon: '📐',
+    category: 'state_memory',
+    description: 'Context Window 动态组装器，管理 Token 预算分配',
+    inputs: [
+      { id: 'text_in', type: 'text', label: '内容输入', position: 'left' },
+    ],
+    outputs: [{ id: 'text_out', type: 'text', label: '组装结果', position: 'right' }],
+    configs: [
+      { key: 'system_budget', label: 'System Token', type: 'number', min: 500, max: 4000, defaultValue: 1500 },
+      { key: 'history_budget', label: 'History Token', type: 'number', min: 500, max: 4000, defaultValue: 2000 },
+      { key: 'context_budget', label: 'Context Token', type: 'number', min: 1000, max: 8000, defaultValue: 3000 },
+    ],
+  },
+  {
+    id: 'M-06',
+    name: 'Long-term Memory',
+    icon: '🧠💾',
+    category: 'state_memory',
+    description: '长期记忆存储，跨会话持久化用户信息',
+    inputs: [{ id: 'text_in', type: 'text', label: '记忆输入', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '记忆召回', position: 'right' }],
+    configs: [
+      { key: 'method', label: '记忆方式', type: 'select', options: ['vector_store', 'knowledge_graph', 'structured_db'], defaultValue: 'vector_store' },
+    ],
+  },
+
+  // ===== Category 7: Observability =====
+  {
+    id: 'O-01',
+    name: 'LLM Tracer',
+    icon: '🔍📊',
+    category: 'observability',
+    description: 'LLM 调用链追踪，记录每次 LLM 调用详情',
+    inputs: [{ id: 'metrics_in', type: 'metrics', label: '调用数据', position: 'left' }],
+    outputs: [{ id: 'metrics_out', type: 'metrics', label: '追踪数据', position: 'right' }],
+    configs: [
+      { key: 'provider', label: '追踪平台', type: 'select', options: ['langfuse', 'langsmith', 'phoenix', 'custom'], defaultValue: 'langfuse' },
+    ],
+  },
+  {
+    id: 'O-02',
+    name: 'Metrics Dashboard',
+    icon: '📈',
+    category: 'observability',
+    description: '指标监控面板，实时监控系统关键指标',
+    inputs: [{ id: 'metrics_in', type: 'metrics', label: '指标数据', position: 'left' }],
+    outputs: [],
+    configs: [
+      { key: 'refresh_rate', label: '刷新频率(秒)', type: 'number', min: 5, max: 300, defaultValue: 30 },
+    ],
+  },
+  {
+    id: 'O-03',
+    name: 'Eval Runner',
+    icon: '✅🏃',
+    category: 'observability',
+    description: '自动化评测运行器，定期运行评测集',
+    inputs: [{ id: 'metrics_in', type: 'metrics', label: '评测输入', position: 'left' }],
+    outputs: [{ id: 'metrics_out', type: 'metrics', label: '评测结果', position: 'right' }],
+    configs: [
+      { key: 'golden_set_size', label: '测试集大小', type: 'number', min: 50, max: 1000, defaultValue: 200 },
+      { key: 'schedule', label: '执行频率', type: 'select', options: ['hourly', 'daily', 'weekly', 'on_deploy'], defaultValue: 'daily' },
+    ],
+  },
+  {
+    id: 'O-04',
+    name: 'A/B Test Framework',
+    icon: '🅰️🅱️',
+    category: 'observability',
+    description: 'A/B 测试框架，对比不同方案的效果',
+    inputs: [{ id: 'metrics_in', type: 'metrics', label: '实验数据', position: 'left' }],
+    outputs: [{ id: 'metrics_out', type: 'metrics', label: '实验结果', position: 'right' }],
+    configs: [
+      { key: 'traffic_split', label: '流量比例', type: 'slider', min: 0.1, max: 0.9, step: 0.1, defaultValue: 0.5 },
+    ],
+  },
+  {
+    id: 'O-05',
+    name: 'Logging Pipeline',
+    icon: '📜',
+    category: 'observability',
+    description: '日志管线，结构化收集和存储系统日志',
+    inputs: [{ id: 'metrics_in', type: 'metrics', label: '日志输入', position: 'left' }],
+    outputs: [{ id: 'metrics_out', type: 'metrics', label: '日志输出', position: 'right' }],
+    configs: [
+      { key: 'level', label: '日志级别', type: 'select', options: ['debug', 'info', 'warn', 'error'], defaultValue: 'info' },
+    ],
+  },
+  {
+    id: 'O-06',
+    name: 'Alert System',
+    icon: '🚨',
+    category: 'observability',
+    description: '告警系统，当指标异常时触发告警',
+    inputs: [{ id: 'metrics_in', type: 'metrics', label: '监控指标', position: 'left' }],
+    outputs: [{ id: 'signal_out', type: 'signal', label: '告警信号', position: 'right' }],
+    configs: [
+      { key: 'channel', label: '告警渠道', type: 'select', options: ['slack', 'email', 'pagerduty', 'webhook'], defaultValue: 'slack' },
+    ],
+  },
+
+  // ===== Category 8: Infrastructure =====
+  {
+    id: 'I-01',
+    name: 'Load Balancer',
+    icon: '⚖️',
+    category: 'infrastructure',
+    description: '负载均衡器，分发请求到多个实例',
+    inputs: [{ id: 'text_in', type: 'text', label: '请求输入', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '请求分发', position: 'right' }],
+    configs: [
+      { key: 'algorithm', label: '均衡算法', type: 'select', options: ['round_robin', 'least_connections', 'ip_hash'], defaultValue: 'round_robin' },
+    ],
+  },
+  {
+    id: 'I-02',
+    name: 'Message Queue',
+    icon: '📨',
+    category: 'infrastructure',
+    description: '消息队列，异步处理和削峰填谷',
+    inputs: [{ id: 'text_in', type: 'text', label: '消息输入', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '消息输出', position: 'right' }],
+    configs: [
+      { key: 'provider', label: '队列服务', type: 'select', options: ['kafka', 'rabbitmq', 'sqs', 'redis_stream'], defaultValue: 'kafka' },
+    ],
+  },
+  {
+    id: 'I-03',
+    name: 'Redis Cache',
+    icon: '⚡',
+    category: 'infrastructure',
+    description: '缓存层，加速热数据访问',
+    inputs: [{ id: 'text_in', type: 'text', label: '数据输入', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '缓存数据', position: 'right' }],
+    configs: [
+      { key: 'ttl', label: 'TTL(秒)', type: 'number', min: 60, max: 86400, defaultValue: 3600 },
+      { key: 'eviction', label: '淘汰策略', type: 'select', options: ['lru', 'lfu', 'ttl'], defaultValue: 'lru' },
+    ],
+  },
+  {
+    id: 'I-04',
+    name: 'CDN',
+    icon: '🌐',
+    category: 'infrastructure',
+    description: '内容分发网络，加速静态资源分发',
+    inputs: [{ id: 'text_in', type: 'text', label: '资源输入', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '加速输出', position: 'right' }],
+    configs: [
+      { key: 'provider', label: 'CDN 服务', type: 'select', options: ['cloudflare', 'cloudfront', 'fastly'], defaultValue: 'cloudflare' },
+    ],
+  },
+  {
+    id: 'I-05',
+    name: 'Rate Limiter',
+    icon: '🚦',
+    category: 'infrastructure',
+    description: '限流器，防止过载和滥用',
+    inputs: [{ id: 'text_in', type: 'text', label: '请求输入', position: 'left' }],
+    outputs: [{ id: 'text_out', type: 'text', label: '请求输出', position: 'right' }],
+    configs: [
+      { key: 'algorithm', label: '限流算法', type: 'select', options: ['token_bucket', 'sliding_window', 'fixed_window'], defaultValue: 'token_bucket' },
+      { key: 'limit', label: '限流阈值(QPS)', type: 'number', min: 1, max: 10000, defaultValue: 100 },
+    ],
+  },
+  {
+    id: 'I-06',
+    name: 'Auth Service',
+    icon: '🔐',
+    category: 'infrastructure',
+    description: '认证授权服务，管理用户身份和权限',
+    inputs: [{ id: 'text_in', type: 'text', label: '认证请求', position: 'left' }],
+    outputs: [{ id: 'structured_out', type: 'structured', label: '认证结果', position: 'right' }],
+    configs: [
+      { key: 'method', label: '认证方式', type: 'select', options: ['jwt', 'oauth2', 'api_key', 'saml'], defaultValue: 'jwt' },
+    ],
+  },
+];
+
+export function getComponentById(id: string): ComponentDef | undefined {
+  return componentDefs.find(c => c.id === id);
+}
+
+export function getComponentsByCategory(category: ComponentCategory): ComponentDef[] {
+  return componentDefs.filter(c => c.category === category);
+}
